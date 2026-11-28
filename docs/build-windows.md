@@ -30,4 +30,4 @@ dotnet publish src/N_m3u8DL-RE -r win-x64 -c Release --self-contained true `
 & (Join-Path $out 'N_m3u8DL-RE.exe') --no-config --help
 ```
 
-發行 ZIP 的根目錄含 EXE、原專案 MIT 授權、.NET 授權與第三方聲明，以及隨附 NuGet 套件的授權。解壓後直接執行 EXE。合併或轉封裝所需的 FFmpeg 仍由系統 PATH 或 `--ffmpeg-binary-path` 提供。明確啟用 curl fallback 時，Windows 需有內建 `curl.exe` 7.84 以上，以支援程式讀取伺服器回應標頭。預設 HTTP 路徑由 .NET 處理。
+發行 ZIP 的根目錄含 EXE、原專案 MIT 授權、.NET 授權與第三方聲明，以及隨附 NuGet 套件的授權。解壓後直接執行 EXE。一般 HLS 流程在下載或 `--skip-download` 模式下都會先檢查 FFmpeg。請透過 PATH 或 `--ffmpeg-binary-path` 提供它。`--help` 和 `--version` 可在未安裝 FFmpeg 時執行。明確啟用 curl fallback 時，Windows 需有內建 `curl.exe` 7.84 以上，以支援程式讀取伺服器回應標頭。預設 HTTP 路徑由 .NET 處理。
