@@ -11,7 +11,7 @@
     -->
     <LangVersion>13.0</LangVersion>
     <Nullable>enable</Nullable>
-    <Version>0.6.0</Version>
+    <Version>0.6.0-httpcompat.1</Version>
     <BuildDate>20261012</BuildDate>
     <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>

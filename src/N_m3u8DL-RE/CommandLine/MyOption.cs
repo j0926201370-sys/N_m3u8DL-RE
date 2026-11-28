@@ -88,6 +88,8 @@ internal class MyOption
     /// See: <see cref="CommandInvoker.HttpRequestTimeout"/>.
     /// </summary>
     public double HttpRequestTimeout { get; set; }
+
+    public Uri? CurlFallbackOrigin { get; set; }
     /// <summary>
     /// See: <see cref="CommandInvoker.HttpVersion"/>.
     /// </summary>

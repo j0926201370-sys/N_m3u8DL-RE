@@ -80,6 +80,11 @@ internal class Program
 
     static async Task DoWorkAsync(MyOption option)
     {
+        if (option.CurlFallbackOrigin != null &&
+            (option.NetworkInterface != null || option.Cookies != null || option.MaxSpeed != null))
+            throw new ArgumentException("--curl-fallback-origin cannot be combined with --network-interface, --cookies or --max-speed.");
+
+        HTTPUtil.ConfigureCurlFallback(option.CurlFallbackOrigin);
         // 补全只输出脚本或候选项；不要初始化终端或注册退出回调，否则 tput 等输出会混入结果。
         // 仅在下载参数校验通过后初始化，工具命令和无效输入也不会触发下载退出提示。
         Console.CancelKeyPress += (_, _) => RestoreTerminal();
