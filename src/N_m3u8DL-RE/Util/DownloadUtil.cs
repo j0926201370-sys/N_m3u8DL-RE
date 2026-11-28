@@ -8,8 +8,6 @@ namespace N_m3u8DL_RE.Util;
 
 internal static class DownloadUtil
 {
-    private static readonly HttpClient AppHttpClient = HTTPUtil.AppHttpClient;
-
     private static async Task<DownloadResult> CopyFileAsync(string sourceFile, string path, SpeedContainer speedContainer, long? fromPosition = null, long? toPosition = null)
     {
         using var inputStream = new FileStream(sourceFile, FileMode.Open, FileAccess.Read, FileShare.Read);
@@ -116,7 +114,7 @@ internal static class DownloadUtil
         {
             // 跳转链共用响应头等待计时，不因每次重定向重新获得一份超时预算。
             var requestToken = requestTimeout?.Token ?? cancellationTokenSource.Token;
-            using var response = await AppHttpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, requestToken);
+            using var response = await HTTPUtil.SendGetAsync(request, requestToken);
             if (((int)response.StatusCode).ToString().StartsWith("30"))
             {
                 HttpResponseHeaders respHeaders = response.Headers;

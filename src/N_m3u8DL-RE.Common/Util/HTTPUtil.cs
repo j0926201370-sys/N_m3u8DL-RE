@@ -42,6 +42,49 @@ public static class HTTPUtil
         };
     }
 
+    private static Uri? curlFallbackOrigin;
+
+    public static void ConfigureCurlFallback(Uri? origin)
+    {
+        curlFallbackOrigin = origin;
+    }
+
+    public static async Task<HttpResponseMessage> SendGetAsync(HttpRequestMessage request, CancellationToken cancellationToken,
+        bool allowCurlFallback = true)
+    {
+        var response = await AppHttpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        if (!allowCurlFallback || !CurlFallback.ShouldRetry(curlFallbackOrigin, request, response.StatusCode))
+            return response;
+
+        var uri = request.RequestUri!;
+        // Retain the configured network route. Curl runs directly only when .NET also bypasses the proxy.
+        if (HttpHandler.UseProxy && !(HttpHandler.Proxy ?? HttpClient.DefaultProxy).IsBypassed(uri))
+        {
+            Logger.Debug("curl GET skipped because the .NET request uses a proxy.");
+            return response;
+        }
+
+        try
+        {
+            var cookie = HttpHandler.UseCookies && !request.Headers.Contains("Cookie")
+                ? HttpHandler.CookieContainer.GetCookieHeader(uri) : null;
+            var replacement = await CurlFallback.GetAsync(request, cookie, AppHttpClient.Timeout, cancellationToken);
+            response.Dispose();
+            Logger.Debug($"curl GET succeeded (HTTP {(int)replacement.StatusCode}).");
+            return replacement;
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException)
+        {
+            Logger.Debug($"curl GET failed. {ex.Message}");
+            return response;
+        }
+        catch
+        {
+            response.Dispose();
+            throw;
+        }
+    }
+
     public static void ConfigureCookies(string? path)
     {
         if (path == null)
@@ -61,7 +104,7 @@ public static class HTTPUtil
     }
 
     private static async Task<HttpResponseMessage> DoGetAsync(string url, Dictionary<string, string>? headers = null,
-        bool identityEncoding = false, int redirectCount = 0, CancellationToken cancellationToken = default)
+        bool identityEncoding = false, int redirectCount = 0, CancellationToken cancellationToken = default, bool allowCurlFallback = false)
     {
         if (redirectCount > 10)
         {
@@ -82,7 +125,7 @@ public static class HTTPUtil
 
         Logger.Debug(webRequest.Headers.ToString());
         // 手动处理跳转，以免自定义Headers丢失
-        var webResponse = await AppHttpClient.SendAsync(webRequest, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        var webResponse = await SendGetAsync(webRequest, cancellationToken, allowCurlFallback);
         if (((int)webResponse.StatusCode).ToString().StartsWith("30"))
         {
             HttpResponseHeaders respHeaders = webResponse.Headers;
@@ -105,7 +148,7 @@ public static class HTTPUtil
                 {
                     Logger.Extra($"Redirected => {redirectedUrl}");
                     webResponse.Dispose();
-                    return await DoGetAsync(redirectedUrl, headers, identityEncoding, redirectCount + 1, cancellationToken);
+                    return await DoGetAsync(redirectedUrl, headers, identityEncoding, redirectCount + 1, cancellationToken, allowCurlFallback);
                 }
             }
         }
@@ -178,7 +221,7 @@ public static class HTTPUtil
         if (requestTimeout is { } timeout)
             readTimeout.CancelAfter(timeout);
         // 仅直播刷新传入独立超时；初始解析和点播保留全局请求、正文分别计时的行为。
-        var webResponse = await DoGetAsync(url, headers, identityEncoding: true, cancellationToken: readTimeout.Token);
+        var webResponse = await DoGetAsync(url, headers, identityEncoding: true, cancellationToken: readTimeout.Token, allowCurlFallback: true);
         try
         {
             // 打开流，读取少量样本检测类型
