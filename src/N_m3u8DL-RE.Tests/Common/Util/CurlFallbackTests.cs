@@ -139,4 +139,3 @@ public class CurlFallbackTests
             CurlFallback.GetAsync(slow, null, TimeSpan.FromSeconds(5), canceled.Token));
     }
 }
-

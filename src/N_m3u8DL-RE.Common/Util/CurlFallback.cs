@@ -202,4 +202,3 @@ public static class CurlFallback
                last == length - 1 && first == Math.Max(0, length - suffix);
     }
 }
-
