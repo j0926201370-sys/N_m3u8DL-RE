@@ -20,9 +20,9 @@
 
 - 開發分支為 `fix/surrit-http-403`。官方基準為 `739eb8572d8a8a00cfc3701201607dbb1668dd5f`。
 - `HTTPUtil.SendGetAsync` 把 Manifest 和分片接到共同備援入口。先由 .NET 發送請求，符合條件時以 curl 傳送相同 URL 和必要標頭。curl 回應交回標準解析及下載流程，包含 byte-range 回應驗證。同來源跳轉沿用新版流程，跨來源 curl 跳轉會拒絕。PandexLee 的舊實作採主機尾碼判斷，並使用 curl 自身的代理設定。 [程式碼比較](upstream-vs-fork.md)
-- Windows x64 預發行版 `v0.6.0-httpcompat.1` 對應建置提交 `7658ef9ea85eccd9086cfde6e12364188c3779b4`。ZIP 為 .NET 10.0.15 自包含單檔，已核對 GitHub 資產 SHA-256。本機 Native AOT 嘗試因缺少 Visual C++ linker 停止。 [建置說明](build-windows.md) · [預發行頁](https://github.com/j0926201370-sys/N_m3u8DL-RE/releases/tag/v0.6.0-httpcompat.1)
+- Windows x64 預發行版 `v0.6.0-httpcompat.1` 對應建置提交 `7658ef9ea85eccd9086cfde6e12364188c3779b4`。本機 Windows ZIP 為 .NET 10.0.15 自包含單檔。GitHub 上的 Windows ZIP 已移除。本機 Native AOT 嘗試因缺少 Visual C++ linker 停止。 [建置說明](build-windows.md) · [預發行頁](https://github.com/j0926201370-sys/N_m3u8DL-RE/releases/tag/v0.6.0-httpcompat.1)
 - 官方全套測試 937 通過、136 失敗；修改版全套 961 通過、137 失敗。新增的 25 個 fallback 測試均通過。兩版共有 136 個相同失敗，修改版另有一個直播分片超時案例，單獨重測時兩版各 2/2 通過。 [測試明細](test-report.md)
 
 ## 本機與公開資料
 
-本機桌面的專案專用資料夾包含 Git checkout、SDK、發行成品、測試資料和整理清單。測試樣本網址、完整日誌、標頭、Manifest、影片、分片和個人路徑僅存本機。GitHub 放原始碼、測試程式、整理後的技術記錄及 Windows 預發行 ZIP。
+本機桌面的專案專用資料夾包含 Git checkout、SDK、發行成品、測試資料和整理清單。測試樣本網址、完整日誌、標頭、Manifest、影片、分片和個人路徑僅存本機。GitHub 保留原始碼、測試程式與整理後的技術記錄。Windows EXE 和 ZIP 留在本機。
